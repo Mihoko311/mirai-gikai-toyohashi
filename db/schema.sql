@@ -23,6 +23,8 @@ create table if not exists bills (
   sort_order int not null,
   unique (session_id, number_label, title)
 );
+-- 同一会期に同名の手続（発言の取り消しについて等）が複数あるため、旧unique制約を外す
+alter table bills drop constraint if exists bills_session_id_number_label_title_key;
 create table if not exists bill_contents (
   bill_id text not null references bills(id),
   level text not null check (level in ('normal','detailed')),

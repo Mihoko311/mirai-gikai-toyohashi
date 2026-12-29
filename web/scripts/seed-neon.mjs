@@ -37,9 +37,13 @@ for (const c of seed.bill_contents) {
     values (${c.bill_id},${c.level},${c.summary},${c.body},${c.source_url})
     on conflict (bill_id,level) do update set summary=excluded.summary,body=excluded.body,source_url=excluded.source_url`;
 }
+const questionOrder = new Map();
 for (const q of seed.general_questions) {
+  const nextOrder = (questionOrder.get(q.session_id) ?? 0) + 1;
+  questionOrder.set(q.session_id, nextOrder);
+  const sortOrder = q.sort_order ?? nextOrder;
   await sql`insert into general_questions (session_id,member_name,faction,topics,answer_summary,notice_only,source_url,sort_order)
-    values (${q.session_id},${q.member_name},${q.faction},${JSON.stringify(q.topics)}::jsonb,${q.answer_summary},${q.notice_only},${q.source_url},${q.sort_order})
+    values (${q.session_id},${q.member_name},${q.faction},${JSON.stringify(q.topics)}::jsonb,${q.answer_summary},${q.notice_only},${q.source_url},${sortOrder})
     on conflict (session_id,sort_order) do update set member_name=excluded.member_name,faction=excluded.faction,topics=excluded.topics,answer_summary=excluded.answer_summary,notice_only=excluded.notice_only,source_url=excluded.source_url`;
 }
 for (const c of seed.councilors) {
